@@ -71,7 +71,7 @@ async function findSite(site) {
 // --- MCP Server --------------------------------------------------------
 const server = new McpServer({
   name: "iwp-manager",
-  version: "1.0.0",
+  version: "0.1.0",
 });
 
 // === TOOL: Dashboard ===================================================
