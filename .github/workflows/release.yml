@@ -1,0 +1,66 @@
+name: Release
+
+# Builds the client and server zips and attaches them to a GitHub release.
+# - Push a tag like v0.1.0: creates the release and uploads the zips.
+# - Publish a release from the GitHub UI: uploads the zips to it.
+# - Run manually (workflow_dispatch) with a tag: builds and uploads for that tag.
+on:
+  push:
+    tags:
+      - "v*"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          elif [ "${{ github.event_name }}" = "release" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check client syntax
+        run: node --check client/server.mjs
+
+      - name: Check server PHP syntax
+        run: |
+          for f in $(find server -name '*.php'); do php -l "$f"; done
+
+      - name: Build zips
+        run: bash scripts/build-release.sh "${{ steps.tag.outputs.tag }}"
+
+      - name: Upload to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: ${{ steps.tag.outputs.tag }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/infinitewp-mcp-client-${{ steps.tag.outputs.tag }}.zip
+            dist/infinitewp-mcp-server-${{ steps.tag.outputs.tag }}.zip
+            dist/SHA256SUMS.txt

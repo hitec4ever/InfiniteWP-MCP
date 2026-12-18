@@ -52,6 +52,15 @@ No database credentials ever leave your server.
 
 ## Installation
 
+### Download a release
+
+Each [GitHub release](../../releases) has two zips:
+
+- `infinitewp-mcp-server-<version>.zip` unzips to `mcp/`. Unzip it in your IWP installation folder, next to `config.php`.
+- `infinitewp-mcp-client-<version>.zip` unzips to `infinitewp-mcp-client/`. Run `npm install` inside it.
+
+Or install from source as described below.
+
 ### Server Side (IWP Panel)
 
 1. **Copy server files** into your InfiniteWP installation:
